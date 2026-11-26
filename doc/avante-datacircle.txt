@@ -1,0 +1,53 @@
+*avante-datacircle.txt*      Datacircle tools for avante.nvim
+
+Find the best GTM APIs. We benchmark all the GTM APIs and we put the results
+on our website: https://datacircle.dev
+
+==============================================================================
+CONTENTS                                          *avante-datacircle-contents*
+
+  1. Setup ................................... |avante-datacircle-setup|
+  2. Tools ................................... |avante-datacircle-tools|
+  3. Options ................................. |avante-datacircle-options|
+
+==============================================================================
+1. Setup                                             *avante-datacircle-setup*
+
+Add the tools to avante's `custom_tools`:
+>lua
+    require("avante").setup({
+      custom_tools = function()
+        return require("avante-datacircle").tools()
+      end,
+    })
+<
+The tools call Datacircle's open API, https://api.datacircle.dev/v1, with
+`curl`. They need no key and no account.
+
+==============================================================================
+2. Tools                                             *avante-datacircle-tools*
+
+`datacircle_list_apis`      Every GTM API, with its slug, number of plans and
+                          providers, and best plan. `GET /apis`
+`datacircle_best_plans`     One API's plans by score out of 100, best first,
+                          each with a rank and a price per 1,000 calls.
+                          `GET /apis/{slug}/best`
+`datacircle_search_plans`   Plans by provider or plan name, on all APIs or one,
+                          sorted by score, provider or price. `GET /plans`
+`datacircle_provider`       The APIs a provider sells and its rank on each.
+                          `GET /providers/{slug}`
+
+Each tool gives the agent a JSON object as text. An unknown slug gives
+`{"error": "..."}` with the API's message. A failed call fails with curl's
+message.
+
+==============================================================================
+3. Options                                         *avante-datacircle-options*
+
+                                                    *avante-datacircle.tools()*
+tools({opts})
+    Returns the four tools, a list for `custom_tools`. {opts} is optional:
+    - `base_url`  The API's address. Default: https://api.datacircle.dev/v1
+    - `timeout`   Seconds a call may take. Default: 30
+
+ vim:tw=78:ts=8:ft=help:norl:
